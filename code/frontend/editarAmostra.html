@@ -169,6 +169,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="picker.js"></script>
+<script src="config.js"></script>
 <script src="auth.js"></script>
 
 <script>
@@ -190,7 +191,7 @@
     configurarPreviewImagem('editImg3', 'previewImg3');
 
     try {
-      const response = await fetch(`http://localhost:3000/api/amostras/${amostraId}`);
+      const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/amostras/${amostraId}`);
       const data = await response.json();
 
       if (!data.sucesso || !data.amostra) {
@@ -259,7 +260,7 @@
         if (!confirmar) return;
 
         try {
-          const resp = await fetch(`http://localhost:3000/api/amostras/${amostraAtual.id}`, {
+          const resp = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/amostras/${amostraAtual.id}`, {
             method: 'DELETE',
             headers: {
               'Content-Type': 'application/json'
@@ -330,7 +331,7 @@
         payload.grupo_mineral = document.getElementById('editGrupoMineral').value;
       }
 
-      const response = await fetch(`http://localhost:3000/api/amostras/${amostraAtual.id}`, {
+      const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/amostras/${amostraAtual.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'

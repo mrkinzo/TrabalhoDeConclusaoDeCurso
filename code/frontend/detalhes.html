@@ -93,6 +93,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
 <script src="auth.js"></script>
 
 <script>
@@ -109,7 +110,7 @@
     }
 
     try {
-      const response = await fetch(`http://localhost:3000/api/amostras/${id}`);
+      const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/amostras/${id}`);
       const data = await response.json();
 
       if (!data.sucesso || !data.amostra) {
@@ -228,7 +229,7 @@
         if (!confirmar) return;
 
         try {
-          const resp = await fetch(`http://localhost:3000/api/amostras/${amostraGlobal.id}`, {
+          const resp = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/amostras/${amostraGlobal.id}`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ usuarioId: user.id })

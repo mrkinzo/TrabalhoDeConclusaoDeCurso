@@ -240,6 +240,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
 <script src="auth.js"></script>
 <script>
   let logsAuditoriaGlobal = [];
@@ -270,7 +271,7 @@
     if (!usuarioId) return;
 
     try {
-      const resp = await fetch(`http://localhost:3000/api/admin/redatores?usuarioId=${usuarioId}`, {
+      const resp = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/admin/redatores?usuarioId=${usuarioId}`, {
         headers: { 'x-usuario-id': usuarioId }
       });
       const data = await resp.json();
@@ -422,7 +423,7 @@
     if (!confirmar) return;
 
     try {
-      const resp = await fetch(`http://localhost:3000/api/admin/redatores/${id}/aprovar`, {
+      const resp = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/admin/redatores/${id}/aprovar`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -451,7 +452,7 @@
     if (!confirmar) return;
 
     try {
-      const resp = await fetch(`http://localhost:3000/api/admin/redatores/${id}/reprovar`, {
+      const resp = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/admin/redatores/${id}/reprovar`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -480,7 +481,7 @@
     if (!confirmar) return;
 
     try {
-      const resp = await fetch(`http://localhost:3000/api/admin/redatores/${id}/revogar`, {
+      const resp = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/admin/redatores/${id}/revogar`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -511,7 +512,7 @@
     if (!usuarioId) return;
 
     try {
-      const resp = await fetch(`http://localhost:3000/api/admin/auditoria?usuarioId=${usuarioId}`, {
+      const resp = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/admin/auditoria?usuarioId=${usuarioId}`, {
         headers: { 'x-usuario-id': usuarioId }
       });
       const data = await resp.json();
