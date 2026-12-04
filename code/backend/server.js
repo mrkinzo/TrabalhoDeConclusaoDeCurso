@@ -6,6 +6,10 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Confia nos cabeçalhos de proxy (ex: Cloudflare Tunnel) para req.protocol e req.ip
+app.set('trust proxy', 1);
 
 // Configura limites para permitir o upload de imagens em Base64
 app.use(express.json({ limit: '50mb' }));
@@ -22,10 +26,10 @@ if (!fs.existsSync(uploadDir)) {
 app.use('/uploads', express.static(uploadDir));
 
 const pool = mysql.createPool({
-    host: 'localhost',
-    user: 'root',
-    password: 'root',
-    database: 'sistema_usuarios',
+    host: process.env.DB_HOST || 'localhost',
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || 'root',
+    database: process.env.DB_NAME || 'sistema_usuarios',
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
@@ -190,8 +194,19 @@ initDatabase();
 // FUNÇÕES AUXILIARES
 // ==========================================
 
+// Retorna a URL pública base usando PUBLIC_URL, cabeçalhos do proxy ou localhost como fallback
+function getBaseUrl(req = null) {
+    if (process.env.PUBLIC_URL) {
+        return process.env.PUBLIC_URL.replace(/\/+$/, '');
+    }
+    if (req && req.get('host')) {
+        return `${req.protocol}://${req.get('host')}`;
+    }
+    return `http://localhost:${PORT}`;
+}
+
 // Salva imagens em Base64 no disco (backend/uploads) para persistência permanente
-function salvarImagemBase64(dataString, prefixo = 'amostra') {
+function salvarImagemBase64(dataString, prefixo = 'amostra', req = null) {
     if (!dataString || typeof dataString !== 'string') return null;
 
     // Se já for uma URL web ou caminho relativo existente, mantém
@@ -212,7 +227,7 @@ function salvarImagemBase64(dataString, prefixo = 'amostra') {
     const caminhoCompleto = path.join(uploadDir, nomeArquivo);
 
     fs.writeFileSync(caminhoCompleto, buffer);
-    return `http://localhost:3000/uploads/${nomeArquivo}`;
+    return `${getBaseUrl(req)}/uploads/${nomeArquivo}`;
 }
 
 // Registra logs de operações do banco de dados (Heurística 9 - Auditoria)
@@ -512,9 +527,9 @@ app.post('/api/amostras', async (req, res) => {
         }
 
         // 3. Persistência de arquivos das 3 imagens
-        const url1 = salvarImagemBase64(imagem1, `card-${categoria}`) || imagem1;
-        const url2 = salvarImagemBase64(imagem2, `foto2-${categoria}`) || imagem2 || null;
-        const url3 = salvarImagemBase64(imagem3, `foto3-${categoria}`) || imagem3 || null;
+        const url1 = salvarImagemBase64(imagem1, `card-${categoria}`, req) || imagem1;
+        const url2 = salvarImagemBase64(imagem2, `foto2-${categoria}`, req) || imagem2 || null;
+        const url3 = salvarImagemBase64(imagem3, `foto3-${categoria}`, req) || imagem3 || null;
 
         // 4. Inserção na tabela unificada 'amostras'
         const sqlAmostra = `
@@ -606,9 +621,9 @@ app.put('/api/amostras/:id', async (req, res) => {
         const atual = existe[0];
 
         // 3. Processar novas imagens se foram enviadas em Base64
-        const url1 = imagem1 ? (salvarImagemBase64(imagem1, `card-${atual.categoria}`) || imagem1) : atual.imagem1;
-        const url2 = imagem2 ? (salvarImagemBase64(imagem2, `foto2-${atual.categoria}`) || imagem2) : atual.imagem2;
-        const url3 = imagem3 ? (salvarImagemBase64(imagem3, `foto3-${atual.categoria}`) || imagem3) : atual.imagem3;
+        const url1 = imagem1 ? (salvarImagemBase64(imagem1, `card-${atual.categoria}`, req) || imagem1) : atual.imagem1;
+        const url2 = imagem2 ? (salvarImagemBase64(imagem2, `foto2-${atual.categoria}`, req) || imagem2) : atual.imagem2;
+        const url3 = imagem3 ? (salvarImagemBase64(imagem3, `foto3-${atual.categoria}`, req) || imagem3) : atual.imagem3;
 
         // 4. Atualizar registro principal
         const sqlUpdate = `
@@ -916,7 +931,7 @@ app.post('/api/admin/redatores/:id/revogar', async (req, res) => {
     }
 });
 
-app.listen(3000, () => {
-    console.log('Servidor rodando em http://localhost:3000');
-    console.log('Uploads disponíveis em http://localhost:3000/uploads');
+app.listen(PORT, () => {
+    console.log(`Servidor rodando em http://localhost:${PORT}`);
+    console.log(`Uploads disponíveis em http://localhost:${PORT}/uploads`);
 });

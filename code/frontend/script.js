@@ -52,7 +52,7 @@ if (registerForm) {
         submitBtn.innerText = 'Cadastrando...';
 
         // Dispara para a porta 3000 do servidor
-        fetch('http://localhost:3000/api/registrar', {
+        fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/registrar`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
