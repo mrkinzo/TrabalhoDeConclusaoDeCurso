@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     if (usuarioId) {
         try {
-            const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/usuario/${usuarioId}`);
+            const response = await fetch(`http://localhost:3000/api/usuario/${usuarioId}`);
             const data = await response.json();
 
             if (data.sucesso) {

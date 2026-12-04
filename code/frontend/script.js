@@ -7,6 +7,22 @@ class UserData {
         this.isRedator = isRedator; 
     }
 }
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/hello") {
+      return Response.json({ message: "backend working", time: Date.now() });
+    }
+    if (url.pathname === "/api/items" && request.method === "POST") {
+      const body = await request.json();
+      // save to D1 / KV / R2 via env bindings
+      return Response.json({ ok: true, received: body }, { status: 201 });
+    }
+
+    return env.ASSETS.fetch(request); // everything else = your static site
+  },
+};
 
 const registerForm = document.getElementById('registerForm');
 
@@ -52,7 +68,7 @@ if (registerForm) {
         submitBtn.innerText = 'Cadastrando...';
 
         // Dispara para a porta 3000 do servidor
-        fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/registrar`, {
+        fetch('http://localhost:3000/api/registrar', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

@@ -14,7 +14,7 @@ document.getElementById('loginForm').addEventListener('submit', function(event) 
     loginBtn.innerText = 'Entrando...';
 
     // Envia os dados para a nossa nova rota do servidor
-    fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/login`, {
+    fetch('http://localhost:3000/api/login', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'

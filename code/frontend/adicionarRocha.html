@@ -139,7 +139,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="picker.js"></script>
-<script src="config.js"></script>
 <script src="auth.js"></script>
 
 <script>
@@ -215,7 +214,7 @@
         usuarioId: usuarioId
       };
 
-      const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/amostras`, {
+      const response = await fetch('http://localhost:3000/api/amostras', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

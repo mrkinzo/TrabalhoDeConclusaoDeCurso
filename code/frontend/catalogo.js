@@ -15,7 +15,7 @@ async function carregarCatalogoDinamico(categoria) {
     if (!container) return;
 
     try {
-        const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/amostras?categoria=${categoria}`);
+        const response = await fetch(`http://localhost:3000/api/amostras?categoria=${categoria}`);
         const data = await response.json();
 
         if (data.sucesso && Array.isArray(data.amostras) && data.amostras.length > 0) {
@@ -288,7 +288,7 @@ async function deletarAmostraDoCard(event, id, nome) {
     if (!confirmar) return;
 
     try {
-        const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3000'}/api/amostras/${id}`, {
+        const response = await fetch(`http://localhost:3000/api/amostras/${id}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'
