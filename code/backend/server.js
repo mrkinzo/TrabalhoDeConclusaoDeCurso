@@ -205,6 +205,22 @@ function getBaseUrl(req = null) {
     return `http://localhost:${PORT}`;
 }
 
+// Reescreve URLs antigas de localhost/127.0.0.1 para a URL pública atual da requisição
+function normalizarUrlImagem(url, req) {
+    if (!url || typeof url !== 'string') return url;
+    const base = getBaseUrl(req);
+    return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?=\/uploads\/)/i, base);
+}
+
+function normalizarAmostra(amostra, req) {
+    return {
+        ...amostra,
+        imagem1: normalizarUrlImagem(amostra.imagem1, req),
+        imagem2: normalizarUrlImagem(amostra.imagem2, req),
+        imagem3: normalizarUrlImagem(amostra.imagem3, req)
+    };
+}
+
 // Salva imagens em Base64 no disco (backend/uploads) para persistência permanente
 function salvarImagemBase64(dataString, prefixo = 'amostra', req = null) {
     if (!dataString || typeof dataString !== 'string') return null;
@@ -433,7 +449,7 @@ app.get('/api/amostras', async (req, res) => {
         sql += ' ORDER BY a.id DESC';
 
         const [amostras] = await pool.query(sql, params);
-        res.json({ sucesso: true, amostras });
+        res.json({ sucesso: true, amostras: amostras.map(a => normalizarAmostra(a, req)) });
     } catch (erro) {
         console.error('Erro ao listar amostras:', erro);
         res.status(500).json({ sucesso: false, mensagem: 'Erro ao buscar amostras no banco de dados.' });
@@ -457,7 +473,7 @@ app.get('/api/amostras/:id', async (req, res) => {
             return res.status(404).json({ sucesso: false, mensagem: 'Amostra não encontrada.' });
         }
 
-        const amostra = rows[0];
+        const amostra = normalizarAmostra(rows[0], req);
 
         // Buscar imagens vinculadas na tabela relacional amostra_imagens
         const [imagensRows] = await pool.query(
@@ -466,7 +482,7 @@ app.get('/api/amostras/:id', async (req, res) => {
         );
 
         // Monta lista de imagens (garantindo que imagem1, imagem2, imagem3 estejam inclusas)
-        let imagens = imagensRows.map(r => r.url);
+        let imagens = imagensRows.map(r => normalizarUrlImagem(r.url, req));
         if (imagens.length === 0) {
             if (amostra.imagem1) imagens.push(amostra.imagem1);
             if (amostra.imagem2) imagens.push(amostra.imagem2);
